@@ -12,7 +12,7 @@ pipeline { //abrimos el bloque principal pipeline, que es como la carpeta genera
         PY_HOST  = 'deploy@srv-python'  // Continuamos apuntando a qué servidor de Python y a qué servidor de Angular nos vamos a conectar por SSH con el usuario deploy.
         WEB_HOST = 'deploy@srv-angular' // En este caso, el servidor de Angular es srv-angular.
         PY_DIR   = '/opt/miapp-backend' //Seguimos apuntando la carpeta del backend en el servidor Python, dejando WEB_DIR vacío y guardando SSH_OPTS para que SSH no pregunte si confía en el servidor cada vez.
-        WEB_DIR  = ''
+        WEB_DIR  = '/var/www/miapp'
         SSH_OPTS = '-o StrictHostKeyChecking=no'
     } //Para terminar esta libreta de variables, cerramos environment.
 
@@ -21,7 +21,11 @@ pipeline { //abrimos el bloque principal pipeline, que es como la carpeta genera
         stage('Checkout') { //Seguimos con la etapa Checkout, que es la que descarga tu código desde GitHub a la máquina de Jenkins.
             steps { checkout scm }
         }
-
+        stage('Info build') {
+            steps {
+                sh 'echo "Job: ${JOB_NAME} | Build: #${BUILD_NUMBER}"'
+            }
+        }
 //Preparar y probar el backend de Python
 //entramos en la carpeta backend y creamos un entorno virtual venv (una cajita aislada para Python), lo activamos e instalamos las librerías necesarias.
         stage('Backend: dependencias') {
@@ -102,7 +106,7 @@ pipeline { //abrimos el bloque principal pipeline, que es como la carpeta genera
                       echo "[Deploy backend] Instalando dependencias y reiniciando el servicio..."
                       ssh $SSH_OPTS $PY_HOST '
                         set -eu
-                        cd /opt/miapp-backend &&
+                        cd ${PY_DIR} &&
                         python3 -m venv venv &&
                         . venv/bin/activate &&
                         pip install -r requirements.txt &&
@@ -126,7 +130,7 @@ pipeline { //abrimos el bloque principal pipeline, que es como la carpeta genera
                 sshagent(['ssh-deploy']) {
                     sh '''
                       rsync -az --delete -e "ssh $SSH_OPTS" \
-                        frontend/dist/tareas/browser/ $WEB_HOST:/var/www/miapp/
+                        frontend/dist/tareas/browser/ $WEB_HOST:$WEB_DIR/
                     '''
                 }
             }
