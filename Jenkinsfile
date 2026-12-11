@@ -29,7 +29,7 @@ pipeline { //abrimos el bloque principal pipeline, que es como la carpeta genera
             steps {
                 sh '''
                   echo "Job: ${JOB_NAME} | Build: #${BUILD_NUMBER}"
-                  echo "Parametro ENTORNO: ${params.ENTORNO} | EJECUTAR_TEST: ${params.EJECUTAR_TEST}"
+                  echo "Parametro ENTORNO: ${ENTORNO} | EJECUTAR_TEST: ${EJECUTAR_TEST}"
                 '''
             }
         }
