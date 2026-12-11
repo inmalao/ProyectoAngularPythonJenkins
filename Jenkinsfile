@@ -106,7 +106,7 @@ pipeline { //abrimos el bloque principal pipeline, que es como la carpeta genera
                       echo "[Deploy backend] Instalando dependencias y reiniciando el servicio..."
                       ssh $SSH_OPTS $PY_HOST '
                         set -eu
-                        cd ${PY_DIR} &&
+                        cd /opt/miapp-backend &&
                         python3 -m venv venv &&
                         . venv/bin/activate &&
                         pip install -r requirements.txt &&
