@@ -6,6 +6,10 @@ def esMain() { //creamos una pequeña función llamada esMain que actuará como 
 
 //Preparar la máquina y las variables
 pipeline { //abrimos el bloque principal pipeline, que es como la carpeta general donde va todo el trabajo automático.
+    parameters {
+        choice(name: 'ENTORNO', choices: ['desarrollo', 'produccion'], description: 'Entorno de ejecución/despliegue')
+        booleanParam(name: 'EJECUTAR_TEST', defaultValue: true, description: 'Indica si se ejecutan las etapas de tests')
+    }
     agent any //con agent any le decimos a Jenkins que use cualquier máquina o ejecutor libre que tenga para hacer este trabajo.
 
     environment { //abrimos environment, que es como una libreta donde apuntamos datos que se repiten mucho.
@@ -23,7 +27,10 @@ pipeline { //abrimos el bloque principal pipeline, que es como la carpeta genera
         }
         stage('Info build') {
             steps {
-                sh 'echo "Job: ${JOB_NAME} | Build: #${BUILD_NUMBER}"'
+                sh '''
+                  echo "Job: ${JOB_NAME} | Build: #${BUILD_NUMBER}"
+                  echo "Parametro ENTORNO: ${params.ENTORNO} | EJECUTAR_TEST: ${params.EJECUTAR_TEST}"
+                '''
             }
         }
 //Preparar y probar el backend de Python
@@ -51,6 +58,7 @@ pipeline { //abrimos el bloque principal pipeline, que es como la carpeta genera
 
 //Backend: tests pasa las pruebas automáticas con pytest, guarda el resultado en report.xml y en post { always ... } se lo entrega siempre a Jenkins para que lo muestre.
         stage('Backend: tests') {
+            when { expression { params.EJECUTAR_TEST } }
             steps {
                 dir('backend') {
                     sh '. venv/bin/activate && pytest --junitxml=report.xml'
@@ -71,6 +79,7 @@ pipeline { //abrimos el bloque principal pipeline, que es como la carpeta genera
 
 //Frontend: tests, entra en frontend y ejecuta las pruebas de Angular una sola vez usando Chrome invisible (ChromeHeadlessCI).
         stage('Frontend: tests') {
+            when { expression { params.EJECUTAR_TEST } }
             steps {
                 dir('frontend') {
                     sh 'npx ng test --watch=false --browsers=ChromeHeadlessCI'
