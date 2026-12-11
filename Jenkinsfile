@@ -57,14 +57,25 @@ pipeline { //abrimos el bloque principal pipeline, que es como la carpeta genera
         }
 
 //Backend: tests pasa las pruebas automáticas con pytest, guarda el resultado en report.xml y en post { always ... } se lo entrega siempre a Jenkins para que lo muestre.
-        stage('Backend: tests') {
+        stage('Tests en paralelo') {
             when { expression { params.EJECUTAR_TEST } }
-            steps {
-                dir('backend') {
-                    sh '. venv/bin/activate && pytest --junitxml=report.xml'
+            parallel {
+                stage('Backend: tests') {
+                    steps {
+                        dir('backend') {
+                            sh '. venv/bin/activate && pytest --junitxml=report.xml'
+                        }
+                    }
+                    post { always { junit 'backend/report.xml' } }
+                }
+                stage('Frontend: tests') {
+                    steps {
+                        dir('frontend') {
+                            sh 'npx ng test --watch=false --browsers=ChromeHeadlessCI'
+                        }
+                    }
                 }
             }
-            post { always { junit 'backend/report.xml' } }
         }
 
 
