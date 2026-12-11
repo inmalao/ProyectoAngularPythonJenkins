@@ -28,7 +28,7 @@ pipeline { //abrimos el bloque principal pipeline, que es como la carpeta genera
         stage('Info build') {
             steps {
                 sh '''
-                  echo "Job: ${JOB_NAME} | Build: #${BUILD_NUMBER}"
+                  echo "Job: ${JOB_NAME} | Build: #${BUILD_NUMBER} | Rama GIT_BRANCH: ${GIT_BRANCH}"
                   echo "Parametro ENTORNO: ${ENTORNO} | EJECUTAR_TEST: ${EJECUTAR_TEST}"
                 '''
             }
@@ -98,7 +98,7 @@ pipeline { //abrimos el bloque principal pipeline, que es como la carpeta genera
 //Subir y arrancar el backend en su servidor
 //creamos la etapa Deploy backend y con when { expression { esMain() } } le decimos que solo se haga si estamos en la rama main.
         stage('Deploy backend') {
-            when { expression { esMain() } }
+            when {expression { env.GIT_BRANCH == 'origin/main' } }
             steps {
 
 //Seguimos cargando la clave privada guardada en Jenkins (ssh-deploy) y ponemos set -eu para que el comando pare de golpe si algo sale mal.
@@ -134,7 +134,7 @@ pipeline { //abrimos el bloque principal pipeline, que es como la carpeta genera
 //Subir el frontend a su servidor
 //abrimos la etapa Deploy frontend solo para la rama main, activamos la clave ssh-deploy y usamos rsync para mandar los archivos ya compilados de Angular al servidor web.
         stage('Deploy frontend') {
-            when { expression { esMain() } }
+            when { expression { env.GIT_BRANCH == 'origin/main' } }
             steps {
                 sshagent(['ssh-deploy']) {
                     sh '''
@@ -148,7 +148,7 @@ pipeline { //abrimos el bloque principal pipeline, que es como la carpeta genera
 //Comprobar que todo funciona y poner el mensaje final
 //la etapa Smoke test (también solo en main) hace peticiones con curl y reintenta varias veces para comprobar que el backend responde, la web carga y la ruta /api/tareas funciona.
         stage('Smoke test') {
-            when { expression { esMain() } }
+            when { expression { env.GIT_BRANCH == 'origin/main' } }
             steps {
                 sh '''
                   curl -f --retry 10 --retry-delay 2 --retry-connrefused http://srv-python:8000/api/health
@@ -158,7 +158,7 @@ pipeline { //abrimos el bloque principal pipeline, que es como la carpeta genera
             }
         }
         stage('Verificar despliegue') {
-            when { expression { esMain() } }
+            when { expression { env.GIT_BRANCH == 'origin/main' } }
             steps {
                 retry(5) {
                     sh 'sleep 3 && curl -fsS http://srv-python:8000/api/health'
