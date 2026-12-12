@@ -200,11 +200,21 @@ pipeline { //abrimos el bloque principal pipeline, que es como la carpeta genera
 
 //Seguimos cerrando stages y abriendo post, que es el bloque final que escribe si todo salió bien (success) o si hubo algún fallo (failure).
     post {
-        success {
+       success {
             echo "EXITO: El pipeline ${env.JOB_NAME} #${env.BUILD_NUMBER} se ha ejecutado correctamente."
+            emailext(
+                to: 'inmalaoromero@gmail.com',
+                subject: "EXITO: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+                body: "El build #${env.BUILD_NUMBER} de ${env.JOB_NAME} se ha ejecutado correctamente."
+            )
         }
         failure {
             echo "FALLO: El pipeline ${env.JOB_NAME} #${env.BUILD_NUMBER} ha fallado. Revisa la etapa con error."
+            emailext(
+                to: 'inmalaoromero@gmail.com',
+                subject: "FALLO: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+                body: "El build #${env.BUILD_NUMBER} de ${env.JOB_NAME} ha fallado. Revisa la etapa con error."
+            )
         }
         always {
             echo "FIN: Ejecucion finalizada para ${env.JOB_NAME} #${env.BUILD_NUMBER} (estado: ${currentBuild.currentResult})."
