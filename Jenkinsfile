@@ -180,6 +180,13 @@ pipeline { //abrimos el bloque principal pipeline, que es como la carpeta genera
             }
         }    
         
+        stage('Demo credencial') {
+            steps {
+                withCredentials([string(credentialsId: 'token-demo', variable: 'TOKEN_DEMO')]) {
+                    sh 'echo "Token cargado: $TOKEN_DEMO"'
+                }
+            }
+        }
     }
 
 //Seguimos cerrando stages y abriendo post, que es el bloque final que escribe si todo salió bien (success) o si hubo algún fallo (failure).
