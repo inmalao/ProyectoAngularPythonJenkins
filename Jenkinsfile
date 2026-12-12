@@ -113,7 +113,18 @@ pipeline { //abrimos el bloque principal pipeline, que es como la carpeta genera
                         }
                     }
                 }
-
+        stage('Aprobacion despliegue') {
+            when { expression { env.GIT_BRANCH == 'origin/main' } }
+            options {
+                timeout(time: 2, unit: 'MINUTES')
+            }
+            steps {
+                input(
+                    message: "¿Deseas desplegar a ${params.ENTORNO}?",
+                    ok: 'Desplegar'
+                )
+            }
+        }
 
 //Subir y arrancar el backend en su servidor
 //creamos la etapa Deploy backend y con when { expression { esMain() } } le decimos que solo se haga si estamos en la rama main.
