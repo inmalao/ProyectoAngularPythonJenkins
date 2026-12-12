@@ -9,7 +9,7 @@ import { Tarea, TareasService } from './tareas.service';
   template: `
     <main>
       <h1>Tareas del despliegue</h1>
-      <p class="sub">Angular en srv-angular, Flask en srv-python.</p>
+      <p class="sub">Angular en srv-angular, Flask en srv-python · Trigger E11.</p>
 
       <form (submit)="anadir(); $event.preventDefault()">
         <input name="nueva" [(ngModel)]="nueva" placeholder="Escribe una tarea" aria-label="Nueva tarea">
