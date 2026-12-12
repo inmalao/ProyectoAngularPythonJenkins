@@ -63,10 +63,14 @@ pipeline { //abrimos el bloque principal pipeline, que es como la carpeta genera
                 stage('Backend: tests') {
                     steps {
                         dir('backend') {
-                            sh '. venv/bin/activate && pytest --junitxml=report.xml'
+                            sh '. venv/bin/activate && pytest --junitxml=resultados.xml'
                         }
                     }
-                    post { always { junit 'backend/report.xml' } }
+                    post {
+                        always {
+                            junit 'backend/resultados.xml'
+                        }
+                    }
                 }
                 stage('Frontend: tests') {
                     steps {
