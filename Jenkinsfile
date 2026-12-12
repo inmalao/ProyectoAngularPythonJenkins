@@ -200,8 +200,14 @@ pipeline { //abrimos el bloque principal pipeline, que es como la carpeta genera
 
 //Seguimos cerrando stages y abriendo post, que es el bloque final que escribe si todo salió bien (success) o si hubo algún fallo (failure).
     post {
-        success { echo 'Despliegue correcto' }
-        failure { echo 'El pipeline ha fallado' }
-        // Ampliación para los alumnos: enviar aquí una notificación (mail, Slack, Discord...)
+        success {
+            echo "EXITO: El pipeline ${env.JOB_NAME} #${env.BUILD_NUMBER} se ha ejecutado correctamente."
+        }
+        failure {
+            echo "FALLO: El pipeline ${env.JOB_NAME} #${env.BUILD_NUMBER} ha fallado. Revisa la etapa con error."
+        }
+        always {
+            echo "FIN: Ejecucion finalizada para ${env.JOB_NAME} #${env.BUILD_NUMBER} (estado: ${currentBuild.currentResult})."
+        }
     }
 } //Para terminar todo el archivo, cerramos la llave final de pipeline.
