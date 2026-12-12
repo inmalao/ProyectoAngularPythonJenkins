@@ -196,7 +196,7 @@ pipeline { //abrimos el bloque principal pipeline, que es como la carpeta genera
                 }
             }
         }
-    }
+
 
 //Seguimos cerrando stages y abriendo post, que es el bloque final que escribe si todo salió bien (success) o si hubo algún fallo (failure).
     post {
