@@ -17,7 +17,7 @@ def test_health(client):
 
 def test_listar_tareas(client):
     r = client.get("/api/tareas")
-    assert r.status_code == 500
+    assert r.status_code == 200
     assert len(r.get_json()) == 2
 
 
