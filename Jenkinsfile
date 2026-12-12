@@ -12,6 +12,10 @@ pipeline { //abrimos el bloque principal pipeline, que es como la carpeta genera
     }
     agent any //con agent any le decimos a Jenkins que use cualquier máquina o ejecutor libre que tenga para hacer este trabajo.
 
+    triggers {
+        pollSCM('H/2 * * * *')
+    }
+
     environment { //abrimos environment, que es como una libreta donde apuntamos datos que se repiten mucho.
         PY_HOST  = 'deploy@srv-python'  // Continuamos apuntando a qué servidor de Python y a qué servidor de Angular nos vamos a conectar por SSH con el usuario deploy.
         WEB_HOST = 'deploy@srv-angular' // En este caso, el servidor de Angular es srv-angular.
