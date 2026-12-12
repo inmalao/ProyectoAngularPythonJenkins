@@ -104,10 +104,15 @@ pipeline { //abrimos el bloque principal pipeline, que es como la carpeta genera
 
 //Frontend: build entra en frontend y fabrica la versión final lista para subir a la web.
         stage('Frontend: build') {
-            steps {
-                dir('frontend') { sh 'npx ng build --configuration production' }
-            }
-        }
+                    steps {
+                        dir('frontend') { sh 'npx ng build --configuration production' }
+                    }
+                    post {
+                        success {
+                            archiveArtifacts artifacts: 'frontend/dist/**'
+                        }
+                    }
+                }
 
 
 //Subir y arrancar el backend en su servidor
